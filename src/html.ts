@@ -64,6 +64,11 @@ export function renderPost(post: Post, mode: 'preview' | 'original' | 'replace' 
       if (!img.style.height) img.style.height = 'auto'
     }
   }
+  if (mode === 'preview') {
+    for (const anchor of content.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+      anchor.setAttribute('href', 'about:srcdoc' + anchor.getAttribute('href'))
+    }
+  }
   for (const heading of content.querySelectorAll<HTMLElement>('h1,h2,h3,h4')) {
     if (!heading.style.color) heading.style.color = color
     if (!heading.style.fontFamily) heading.style.fontFamily = preset.font

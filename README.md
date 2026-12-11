@@ -16,6 +16,16 @@ npm run preview
 
 개발 및 빌드 미리보기 경로는 `/booksutistory/`입니다. 대시보드에서 게시물을 열고 기본 편집, HTML 편집, 미리보기를 전환합니다. 브라우저 수정은 현재 브라우저에 자동 저장됩니다. 대시보드의 JSON 백업과 가져오기를 통해 보관하거나 이동할 수 있습니다. 저장소 원본을 바꾸려면 내보낸 파일을 Codex에 전달합니다.
 
+## 브라우저 테스트
+
+프로덕션 빌드 후 Playwright Chromium으로 확인합니다. 시스템 Chromium을 사용할 경우 `CHROMIUM_PATH`로 실행 파일을 지정할 수 있습니다.
+
+```sh
+npm run build
+npx playwright install chromium
+npm test
+```
+
 ## 문서
 
 - [배포](docs/DEPLOYMENT.md)
