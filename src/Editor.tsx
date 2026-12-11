@@ -2,9 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { html as htmlLanguage } from '@codemirror/lang-html'
 import { ArrowLeft, BookOpen, Code2, Copy, Eye, ImagePlus, Maximize, Monitor, Smartphone, Tablet, Type } from 'lucide-react'
-import JSZip from 'jszip'
-import { format } from 'prettier/standalone'
-import htmlPlugin from 'prettier/plugins/html'
 import { assetUrl, dateLabel, newImage, presets, statuses, type Post, type PostImage, type Preset } from './model'
 import { clean, documentHtml, download, escapeHtml, imageBlob, imageHtml, plainText, postAssets, renderPost, safeImage } from './html'
 import { blocks } from './templates'
@@ -70,7 +67,7 @@ export function Editor({ post, mode, draft, original, update, restore, notify }:
     try { await action(); notify(success) }
     catch (error) { notify(error instanceof Error ? `실패 · ${error.message}` : '작업에 실패했습니다.') }
   }
-  const copy = (getText: () => string) => void attempt(async () => {
+  const copy = (getText: () => string) => () => void attempt(async () => {
     await navigator.clipboard.writeText(getText())
   }, '클립보드에 복사했습니다.')
   const richCopy = () => void attempt(async () => {
@@ -96,6 +93,7 @@ export function Editor({ post, mode, draft, original, update, restore, notify }:
   async function formatHtml(apply: boolean) {
     const source = post.html
     try {
+      const [{ format }, { default: htmlPlugin }] = await Promise.all([import('prettier/standalone'), import('prettier/plugins/html')])
       const formatted = await format(source, { parser: 'html', plugins: [htmlPlugin], htmlWhitespaceSensitivity: 'strict' })
       if (latestHtml.current !== source) { setValidation('본문이 변경되었습니다. 다시 확인하세요.'); return }
       if (apply) update({ html: formatted })
@@ -156,6 +154,7 @@ export function Editor({ post, mode, draft, original, update, restore, notify }:
         <button onClick={fullHtml}>HTML 파일 다운로드</button>
         <button onClick={() => download(JSON.stringify(post, null, 2), `${post.id}.json`)}>게시물 JSON 다운로드</button>
         <button disabled={!images.length} onClick={() => void attempt(async () => {
+          const { default: JSZip } = await import('jszip')
           const zip = new JSZip()
           for (const [index, image] of images.entries()) zip.file(`${index + 1}-${image.name.replace(/[\\/]/g, '_')}`, await imageBlob(image.src))
           zip.file('image-order.txt', images.map((image, index) => `${index + 1}. ${image.name} · ${image.caption || image.alt}`).join('\n'))

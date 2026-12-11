@@ -45,7 +45,7 @@ export function importPosts(text: string): Post[] {
     const str = (value: unknown, fallback = '') => typeof value === 'string' ? value : fallback
     const date = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : defaults.created
     const number = (value: unknown, min: number, max: number, fallback: number) => typeof value === 'number' && value >= min && value <= max ? value : fallback
-    return { ...defaults, title: post.title, html: post.html, id: typeof post.id === 'string' && /^[\w-]+$/.test(post.id) ? post.id : defaults.id,
+    return { ...defaults, title: post.title, html: post.html, id: typeof post.id === 'string' && /^[\w-]+$/.test(post.id) && !Object.hasOwn(Object.prototype, post.id) ? post.id : defaults.id,
       description: str(post.description), category: str(post.category, defaults.category), created: date(post.created), updated: date(post.updated),
       tags: Array.isArray(post.tags) ? post.tags.filter((tag): tag is string => typeof tag === 'string') : [],
       cover: str(post.cover), preset: post.preset && Object.hasOwn(presets, post.preset) ? post.preset : defaults.preset,

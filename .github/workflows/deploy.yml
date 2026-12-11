@@ -11,6 +11,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      index_sha: ${{ steps.fingerprint.outputs.index_sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +21,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - id: fingerprint
+        run: echo "index_sha=$(sha256sum dist/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -36,3 +40,40 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify public Pages
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          INDEX_SHA: ${{ needs.build.outputs.index_sha }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import re
+          import time
+          from urllib.parse import urljoin
+          from urllib.request import urlopen
+
+          base = os.environ['PAGE_URL'].rstrip('/') + '/'
+          def fetch(url):
+              with urlopen(url, timeout=15) as response:
+                  return response.read()
+
+          for attempt in range(12):
+              try:
+                  index = fetch(base)
+                  assert hashlib.sha256(index).hexdigest() == os.environ["INDEX_SHA"], 'Published index differs from the build artifact'
+                  markup = index.decode()
+                  assert 'content="noindex, nofollow"' in markup, 'Missing robots meta'
+                  match = re.search(r'<script[^>]+src="(/booksutistory/assets/[^"]+\.js)"', markup)
+                  assert match, 'Missing Vite script at the Pages base path'
+                  bundle = fetch(urljoin(base, match.group(1)))
+                  assert '콘텐츠 대시보드'.encode() in bundle, 'Unexpected application bundle'
+                  assert b'Allow: /' in fetch(urljoin(base, 'robots.txt')), 'Missing crawl permission'
+                  print(f'Verified public app bundle and NOINDEX at {base}')
+                  break
+              except (OSError, AssertionError) as error:
+                  if attempt == 11:
+                      raise
+                  print(f'Waiting for Pages propagation: {error}', flush=True)
+                  time.sleep(5)
+          PY

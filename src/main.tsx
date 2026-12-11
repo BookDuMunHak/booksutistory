@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BookOpen, LayoutGrid, X } from 'lucide-react'
 import { Dashboard } from './Dashboard'
-import { Editor } from './Editor'
 import { importPosts, newPost, originals, readDrafts, writeDrafts, type Drafts, type Post } from './model'
 import { documentHtml, download, renderPost } from './html'
 import './styles.css'
+
+const Editor = lazy(async () => ({ default: (await import('./Editor')).Editor }))
 
 function App() {
   const [route, setRoute] = useState(location.hash)
@@ -63,11 +64,11 @@ function App() {
     <header className="site-header"><div className="shell topbar"><a href="#/" className="brand"><span className="brand-mark"><BookOpen size={20}/></span><span><strong>BookSu</strong> Tistory Studio</span></a>
       <a className="dashboard-link" href="#/"><LayoutGrid size={16}/> 대시보드</a></div></header>
     {storageError && <div className="storage-error" role="alert">브라우저 저장 공간에 기록하지 못했습니다. 페이지를 닫기 전에 JSON으로 백업하세요.</div>}
-    {post ? <Editor key={post.id} post={post} mode={view === 'preview' ? 'preview' : view === 'html' ? 'html' : 'visual'} draft={Boolean(drafts[post.id])}
+    {post ? <Suspense fallback={<main className="shell empty">편집기를 불러오는 중입니다.</main>}><Editor key={post.id} post={post} mode={view === 'preview' ? 'preview' : view === 'html' ? 'html' : 'visual'} draft={Boolean(drafts[post.id])}
       original={originals.some(original => original.id === post.id)} update={part => {
         const active = currentDrafts.current[post.id] ?? post
         persist({ ...active, ...part, updated: new Date().toISOString() })
-      }} restore={() => { if (confirm('로컬 수정본을 삭제하고 저장소 원본을 복원할까요?')) removeDraft(post.id) }} notify={notify}/>
+      }} restore={() => { if (confirm('로컬 수정본을 삭제하고 저장소 원본을 복원할까요?')) removeDraft(post.id) }} notify={notify}/></Suspense>
       : page === 'post' ? <main className="shell empty"><p>이 게시물을 찾을 수 없습니다.</p><a href="#/">게시물 목록으로</a></main>
       : <Dashboard posts={posts} drafts={drafts} create={() => persist(newPost(), true)}
         duplicate={post => persist({ ...post, id: crypto.randomUUID(), title: `${post.title || '제목 없는 게시물'} (복제)`, status: '작성 중', created: new Date().toISOString(), updated: new Date().toISOString() }, true)}
