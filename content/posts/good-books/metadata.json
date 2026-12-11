@@ -1,0 +1,27 @@
+{
+  "id": "good-books",
+  "title": "좋은 책을 읽는다는 것은 무엇인가",
+  "description": "서두르지 않고 읽고, 질문으로 되돌아오는 독서의 기술",
+  "category": "문학 · 서평",
+  "tags": [
+    "독서",
+    "서평",
+    "문학"
+  ],
+  "preset": "Classic Editorial",
+  "status": "발행 준비 완료",
+  "created": "2026-12-11T00:00:00+09:00",
+  "updated": "2026-12-11T01:00:00+09:00",
+  "cover": "images/posts/good-books/cover.svg",
+  "bodyPath": "body.html",
+  "images": [
+    {
+      "src": "images/posts/good-books/cover.svg",
+      "name": "cover.svg",
+      "alt": "갈색 표지의 책을 그린 일러스트",
+      "caption": "BookSu Tistory Studio 제작 일러스트",
+      "width": 100,
+      "align": "center"
+    }
+  ]
+}

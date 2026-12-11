@@ -1,0 +1,27 @@
+{
+  "id": "paper-books",
+  "title": "디지털 시대에 종이책을 읽는 이유",
+  "description": "종이책을 펼치는 작은 습관이 읽는 시간을 바꾸는 방식",
+  "category": "인문학 · 에세이",
+  "tags": [
+    "종이책",
+    "인문학",
+    "에세이"
+  ],
+  "preset": "Magazine",
+  "status": "작성 중",
+  "created": "2026-12-09T00:00:00+09:00",
+  "updated": "2026-12-09T01:00:00+09:00",
+  "cover": "images/posts/paper-books/hero.svg",
+  "bodyPath": "body.html",
+  "images": [
+    {
+      "src": "images/posts/paper-books/hero.svg",
+      "name": "hero.svg",
+      "alt": "펼친 책과 커피가 놓인 책상 일러스트",
+      "caption": "BookSu Tistory Studio 제작 일러스트",
+      "width": 100,
+      "align": "center"
+    }
+  ]
+}
