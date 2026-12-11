@@ -1,0 +1,23 @@
+{
+  "id": "git-english-01",
+  "title": "Git으로 영어 공부하기 ① 내 공부 노트의 첫 커밋",
+  "description": "영어 공부 노트에 첫 커밋을 남기고, 작업 중 자주 쓰는 영어 표현을 익힙니다.",
+  "created": "2026-12-11T18:43:21.700Z",
+  "updated": "2026-12-11T18:43:21.700Z",
+  "category": "Git 영어 공부",
+  "tags": [
+    "Git",
+    "GitHub",
+    "개발 영어",
+    "영어 공부"
+  ],
+  "cover": "",
+  "preset": "Modern Information",
+  "status": "검토 중",
+  "bodyPath": "body.html",
+  "images": [],
+  "color": "",
+  "size": 17,
+  "line": 1.85,
+  "gap": 22
+}
